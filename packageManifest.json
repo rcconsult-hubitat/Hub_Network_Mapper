@@ -1,0 +1,30 @@
+{
+  "packageName": "Hub Network Mapper",
+  "author": "Rasmus Christiansen",
+  "version": "1.0.0",
+  "minimumHEVersion": "2.4.0",
+  "dateReleased": "2026-12-27",
+  "licenseFile": "https://raw.githubusercontent.com/rcconsult-hubitat/Hub_Network_Mapper/main/LICENSE",
+  "documentationLink": "https://github.com/rcconsult-hubitat/Hub_Network_Mapper#readme",
+  "releaseNotes": "v1.0.0: Initial release of Hub Network Mapper — 100% read-only, zero-radio-traffic UI2 topology & RF health explorer for Zigbee, Z-Wave, Matter/Thread, LAN/Virtual devices, and federated Multi-Hub networks, with collision-free Radial/Tree/Room-Cluster maps, passive background route collector, O(1) revision polling, configurable re-pair upgrade advisor, and table-filtered /fullscreen & /svg dashboard embeds.",
+  "bundles": [
+    {
+      "id": "6d8f2a14-3c9b-47e1-9a52-881144229900",
+      "name": "Hub Network Mapper Libraries",
+      "namespace": "rcHubNetworkMapper",
+      "location": "https://raw.githubusercontent.com/rcconsult-hubitat/Hub_Network_Mapper/main/Hub_Network_Mapper_Libraries.zip",
+      "required": true
+    }
+  ],
+  "apps": [
+    {
+      "id": "6d8f2a14-3c9b-47e1-9a52-881144229901",
+      "name": "Hub Network Mapper",
+      "namespace": "rcHubNetworkMapper",
+      "location": "https://raw.githubusercontent.com/rcconsult-hubitat/Hub_Network_Mapper/main/Hub_Network_Mapper.groovy",
+      "required": true,
+      "oauth": true,
+      "primary": true
+    }
+  ]
+}

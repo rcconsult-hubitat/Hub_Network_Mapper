@@ -41,6 +41,8 @@
   - **Critical / Offline (`LQI < 70`, driver `healthStatus: offline`, or silent `> 24h` default)**: Dashed red link and alert badge so dropped sensors stand out immediately.
   - **Re-Pair Upgrade Badge (`↑`)**: Optional indicator when an end device is clinging to a weak distant hop despite a high-LQI repeater operating in the same room.
 
+![Hub Network Mapper — Sortable & Filterable PrimeVue Routing Table](docs/images/main-page-table.png)
+
 ---
 
 ## How It Works

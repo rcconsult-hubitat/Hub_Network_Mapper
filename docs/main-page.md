@@ -48,6 +48,8 @@ Expand **Network Topology Map** to explore your hub's live routing structure int
 
 Below the canvas, **Network Devices & Routing Table** presents every mapped node in a sortable Hubitat UI2 PrimeVue DataTable:
 
+![Hub Network Mapper — Sortable & Filterable PrimeVue Routing Table](images/main-page-table.png)
+
 - **Default Nordic Alphabetical Sorting (`A–Z, æ, ø, å`)**: Sorted alphabetically by **Device** by default; click any column header (**Status**, **Device**, **Hub** [when federated], **Layer / Role**, **Parent / Route Chain**, **Signal / LQI**, **Room**, **Last Activity**) to sort ascending or descending.
 - **In-Header Column Filters & Numeric Signal Expressions**:
   - Filter by **Status** (`All`, `Weak / Crit / Asym`, `Critical RF`, `Weak RF`, `Asymmetric Cost`, `Silent / Offline`, `Re-Pair Upgrade`, `Healthy`), **Device** search, **Layer / Role** (`Zigbee Router`, `Zigbee End Device`, `Z-Wave`, `Matter`, `LAN / Virtual`), **Route** (`Direct to Hub`, `Multi-Hop`, or `via <Specific Repeater>`), **Signal / LQI** expressions (`<120`, `<=70`, `180-255`), **Room** (including `Unassigned`), and **Last Activity** (`<= 1h`, `<= 6h`, `<= 24h`, `> 24h`, `Offline`).

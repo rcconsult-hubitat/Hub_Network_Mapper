@@ -14,8 +14,8 @@ import java.util.regex.Pattern
 @Field static ConcurrentHashMap<String, Map> LOOPBACK_TTL_CACHE = new ConcurrentHashMap<String, Map>()
 @Field static ConcurrentHashMap<String, Map> SNAPSHOT_MEMO_CACHE = new ConcurrentHashMap<String, Map>()
 
-@Field static final String APP_VERSION = "1.0.0"
-@Field static final String STATIC_BUNDLE_VERSION = "hnm20"
+@Field static final String APP_VERSION = "1.0.1"
+@Field static final String STATIC_BUNDLE_VERSION = "hnm29"
 
 @Field static final int DEFAULT_WEAK_LQI_THRESHOLD = 120
 @Field static final int DEFAULT_CRITICAL_LQI_THRESHOLD = 70
@@ -57,7 +57,7 @@ definition(
     description: "Interactive UI2 network topology and RF health explorer for Zigbee, Z-Wave, Matter/Thread, LAN/Virtual, and Hub Mesh peers—with star-radial, hierarchical tree, and circular room-cluster maps plus dashboard embeds.",
     category: "Utility",
     menu: "Apps",
-    version: "1.0.0",
+    version: "1.0.1",
     iconUrl: "",
     iconX2Url: "",
     installOnOpen: true,

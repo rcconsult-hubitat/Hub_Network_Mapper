@@ -1154,7 +1154,7 @@ window.hnmCreateTopologyController = function(opts) {
       if (!pt) return;
       var childCnt = Math.max(Number(activeParentChildCnt[n.id] || 0), Number(n.childCount || 0));
       var isParent = (childCnt > 0);
-      var rad = isParent ? 11.6 : 8.8;
+      var rad = isParent ? (childCnt >= 100 ? 13.2 : 11.6) : 8.8;
       var outerAllowance = isParent ? (rad + 4.0) : rad;
       obstacles.push({ cx: pt.x, cy: pt.y, w: outerAllowance * 2 + 12, h: outerAllowance * 2 + 12, ownerId: n.id });
 
@@ -1352,6 +1352,24 @@ window.hnmCreateTopologyController = function(opts) {
       reqHalfW = Math.max(reqHalfW, Math.abs(lb.minX - midW) + padMargin, Math.abs(lb.maxX - midW) + padMargin);
       reqHalfH = Math.max(reqHalfH, Math.abs(lb.minY - midH) + padMargin, Math.abs(lb.maxY - midH) + padMargin);
     });
+    if (state.layout === "rooms" && Array.isArray(state.roomCircles)) {
+      state.roomCircles.forEach(function(rc) {
+        if (!rc) return;
+        if (typeof rc.x === "number" && typeof rc.r === "number") {
+          reqHalfW = Math.max(reqHalfW, Math.abs((rc.x - rc.r) - midW) + padMargin, Math.abs((rc.x + rc.r) - midW) + padMargin);
+          reqHalfH = Math.max(reqHalfH, Math.abs((rc.y - rc.r) - midH) + padMargin, Math.abs((rc.y + rc.r) - midH) + padMargin);
+        }
+        if (rc.name && typeof rc.lx === "number" && typeof rc.ly === "number") {
+          var rw = estSvgTextWidth(rc.name, true) + 8;
+          var rcMinX = (rc.anchor === "start") ? rc.lx : ((rc.anchor === "end") ? (rc.lx - rw) : (rc.lx - rw * 0.5));
+          var rcMaxX = (rc.anchor === "start") ? (rc.lx + rw) : ((rc.anchor === "end") ? rc.lx : (rc.lx + rw * 0.5));
+          var rcMinY = rc.ly - 13;
+          var rcMaxY = rc.ly + 5;
+          reqHalfW = Math.max(reqHalfW, Math.abs(rcMinX - midW) + padMargin, Math.abs(rcMaxX - midW) + padMargin);
+          reqHalfH = Math.max(reqHalfH, Math.abs(rcMinY - midH) + padMargin, Math.abs(rcMaxY - midH) + padMargin);
+        }
+      });
+    }
     var grow = Math.max(1.0, (reqHalfW * 2.0) / Math.max(1, state.baseW), (reqHalfH * 2.0) / Math.max(1, state.baseH));
     if (grow > 1.005) {
       var newW = Math.round(state.baseW * grow);
@@ -1451,7 +1469,7 @@ window.hnmCreateTopologyController = function(opts) {
       var col = window.hnmColorForTier(tier, dark);
       var childCnt = Math.max(Number(activeParentChildCnt[n.id] || 0), Number(n.childCount || 0));
       var isParent = (childCnt > 0);
-      var rad = isParent ? 11.6 : 8.8;
+      var rad = isParent ? (childCnt >= 100 ? 13.2 : 11.6) : 8.8;
       var outerAllowance = isParent ? (rad + 4.0) : rad;
       var isSel = (state.selectedId && String(state.selectedId) === String(n.id));
       var dimNode = (hasFilterHighlight && !matchedIds[n.id]) ? " is-dimmed" : "";
@@ -1474,7 +1492,9 @@ window.hnmCreateTopologyController = function(opts) {
       parts.push('<circle r="' + rad.toFixed(1) + '" fill="' + col + '" stroke="' + cardStroke + '" stroke-width="2.1"/>');
       if (isParent) {
         var cntTxtCol = (dark && (tier === "weak" || tier === "strong")) ? "#0f172a" : "#ffffff";
-        parts.push('<text x="0" y="4.1" text-anchor="middle" fill="' + cntTxtCol + '" font-size="12" font-weight="700">' + childCnt + '</text>');
+        var cntFs = (childCnt >= 100) ? 10 : 12;
+        var cntDy = (childCnt >= 100) ? "3.5" : "4.1";
+        parts.push('<text x="0" y="' + cntDy + '" text-anchor="middle" fill="' + cntTxtCol + '" font-size="' + cntFs + '" font-weight="700">' + childCnt + '</text>');
       }
       if (showRepair && n.repairRecommended) {
         var bx = outerAllowance * 0.74;
@@ -2027,12 +2047,14 @@ String getParentMainControllerJs() {
       fetchJsonSafe("/hub/zigbeeDetails/json"),
       fetchJsonSafe("/hub/zigbee/getChildAndRouteInfoJson"),
       fetchJsonSafe("/hub/zwaveDetails/json"),
-      fetchJsonSafe("/hub2/hubMeshJson")
+      fetchJsonSafe("/hub2/hubMeshJson"),
+      fetchJsonSafe("/hub/matterDetails/json"),
+      fetchJsonSafe("/hub/threadDetails/json")
     ]).then(function(arr) {
       var zbJson = arr[3];
       var textPromise = zbJson ? Promise.resolve("") : fetchTextSafe("/hub/zigbee/getChildAndRouteInfo");
       return textPromise.then(function(zbTxt) {
-        return [arr[0], arr[1], arr[2], zbJson, zbTxt, arr[4], arr[5]];
+        return [arr[0], arr[1], arr[2], zbJson, zbTxt, arr[4], arr[5], arr[6], arr[7]];
       });
     }).then(function(arr) {
       var body = {
@@ -2043,7 +2065,9 @@ String getParentMainControllerJs() {
         zigbeeTableJson: arr[3],
         zigbeeTableText: arr[4],
         zwaveDetails: arr[5],
-        hubMesh: arr[6]
+        hubMesh: arr[6],
+        matterDetails: arr[7],
+        threadDetails: arr[8]
       };
       return fetch(String(BOOT.apiBase) + "/api/snapshot/ingest?access_token=" + encodeURIComponent(String(BOOT.accessToken)), {
         method: "POST",
@@ -2230,6 +2254,10 @@ String getParentMainControllerJs() {
     if (extraFilterCnt > 0) badgeTokens.push(extraFilterCnt + (extraFilterCnt === 1 ? " table filter" : " table filters"));
     var uBadge = byId("hnmUrlsAccBadge");
     if (uBadge) {
+      uBadge.style.whiteSpace = "normal";
+      uBadge.style.borderRadius = "0.75rem";
+      uBadge.style.height = "auto";
+      uBadge.style.maxWidth = "100%";
       uBadge.textContent = badgeTokens.join(" \u00B7 ");
     }
 
@@ -2352,7 +2380,7 @@ String getParentMainControllerJs() {
       : '';
 
     var fltRowHtml = '<tr class="hnm-col-flt-row">' +
-      '<th><div class="hnm-hdr-in-wrap"><i class="fa-regular fa-magnifying-glass hnm-hdr-in-ico"></i><input type="text" id="fltDeviceIn" class="p-inputtext hnm-hdr-in" placeholder="Filter devices..."><span role="button" tabindex="0" id="fltDeviceClr" class="hnm-hdr-clear-btn" aria-label="Clear"><i class="fa-regular fa-xmark"></i></span></div></th>' +
+      '<th><div class="hnm-hdr-in-wrap" style="min-width:184px;"><i class="fa-regular fa-magnifying-glass hnm-hdr-in-ico"></i><input type="text" id="fltDeviceIn" class="p-inputtext hnm-hdr-in" style="min-width:184px !important;" placeholder="Filter devices..."><span role="button" tabindex="0" id="fltDeviceClr" class="hnm-hdr-clear-btn" aria-label="Clear"><i class="fa-regular fa-xmark"></i></span></div></th>' +
       hubFltTh +
       '<th><select id="fltStatusSel" class="rc-pv-select rc-pv-select-bulk" aria-label="Filter by status">' +
         '<option value="all">All Statuses</option>' +
@@ -2379,7 +2407,7 @@ String getParentMainControllerJs() {
         '<option value="multihop">Via Repeater (2+ Hops)</option>' +
         routersForFilter.map(function(rt) { return '<option value="via_' + escapeHtml(rt.id) + '">via ' + escapeHtml(rt.name) + ' (' + rt.childCount + ')</option>'; }).join("") +
       '</select></th>' +
-      '<th><div class="hnm-hdr-in-wrap"><i class="fa-regular fa-signal hnm-hdr-in-ico"></i><input type="text" id="fltSignalIn" class="p-inputtext hnm-hdr-in" placeholder="e.g. &lt;120, 200-255"><span role="button" tabindex="0" id="fltSignalClr" class="hnm-hdr-clear-btn" aria-label="Clear"><i class="fa-regular fa-xmark"></i></span></div></th>' +
+      '<th><div class="hnm-hdr-in-wrap" style="min-width:184px;"><i class="fa-regular fa-signal hnm-hdr-in-ico"></i><input type="text" id="fltSignalIn" class="p-inputtext hnm-hdr-in" style="min-width:184px !important;" placeholder="&lt;120, 200-255"><span role="button" tabindex="0" id="fltSignalClr" class="hnm-hdr-clear-btn" aria-label="Clear"><i class="fa-regular fa-xmark"></i></span></div></th>' +
       '<th><select id="fltActivitySel" class="rc-pv-select rc-pv-select-bulk" aria-label="Filter by last seen">' +
         '<option value="all">Any Time</option>' +
         '<option value="le_1">Active &le; 1h</option>' +
@@ -3264,12 +3292,16 @@ String getFullscreenEmbedControllerJs() {
             '<i class="fa-regular fa-server"></i><span>' + escapeHtml(it.name) + '</span><span class="hnm-proto-cnt">' + it.count + '</span></span>';
         }).join("");
         hubHost.querySelectorAll("[data-hub]").forEach(function(btn) {
-          btn.addEventListener("click", function(e) {
+          var actEmbedHub = function(e) {
             e.preventDefault();
             e.stopPropagation();
             activeEmbedHub = btn.getAttribute("data-hub") || "all";
             renderPills();
             refreshEmbedMap();
+          };
+          btn.addEventListener("click", actEmbedHub);
+          btn.addEventListener("keydown", function(e) {
+            if (e.key === "Enter" || e.key === " ") actEmbedHub(e);
           });
         });
       }
@@ -3290,12 +3322,16 @@ String getFullscreenEmbedControllerJs() {
         '<i class="fa-regular ' + meta.icon + '"></i><span>' + escapeHtml(meta.label) + '</span><span class="hnm-proto-cnt">' + p.count + '</span></span>';
     }).join("");
     host.querySelectorAll(".hnm-proto-btn").forEach(function(btn) {
-      btn.addEventListener("click", function(e) {
+      var actEmbedProto = function(e) {
         e.preventDefault();
         e.stopPropagation();
         activeProtocol = btn.getAttribute("data-proto") || "all";
         renderPills();
         refreshEmbedMap();
+      };
+      btn.addEventListener("click", actEmbedProto);
+      btn.addEventListener("keydown", function(e) {
+        if (e.key === "Enter" || e.key === " ") actEmbedProto(e);
       });
     });
   }
@@ -3350,10 +3386,18 @@ String getFullscreenEmbedControllerJs() {
       mapCtrl.setLayout(activeLayout);
     });
   }
+  var bindEmbedRoleBtn = function(el, fn) {
+    if (!el) return;
+    var act = function(e) { e.preventDefault(); e.stopPropagation(); fn(); };
+    el.addEventListener("click", act);
+    el.addEventListener("keydown", function(e) {
+      if (e.key === "Enter" || e.key === " ") act(e);
+    });
+  };
   var zIn = byId("hnmEmbedZoomIn"), zOut = byId("hnmEmbedZoomOut"), zFit = byId("hnmEmbedZoomFit");
-  if (zIn) zIn.addEventListener("click", function(e) { e.preventDefault(); e.stopPropagation(); mapCtrl.stepZoomPct(5); });
-  if (zOut) zOut.addEventListener("click", function(e) { e.preventDefault(); e.stopPropagation(); mapCtrl.stepZoomPct(-5); });
-  if (zFit) zFit.addEventListener("click", function(e) { e.preventDefault(); e.stopPropagation(); mapCtrl.resetView(); });
+  bindEmbedRoleBtn(zIn, function() { mapCtrl.stepZoomPct(5); });
+  bindEmbedRoleBtn(zOut, function() { mapCtrl.stepZoomPct(-5); });
+  bindEmbedRoleBtn(zFit, function() { mapCtrl.resetView(); });
 
   if (typeof window._rcNetworkMapperEmbedCleanup === "function") {
     try { window._rcNetworkMapperEmbedCleanup(); } catch (eCl) {}
@@ -3390,6 +3434,10 @@ String getFullscreenEmbedControllerJs() {
           if (res.rev) activeEmbedRev = String(res.rev);
           var nextSig = window.hnmComputeTopologySignature(res);
           snap = res;
+          if (res.thresholds) {
+            window.hnmSetActiveThresholds(res.thresholds);
+            window.hnmBindLegendHoverTooltips(document);
+          }
           if (nextSig !== renderedEmbedSig) {
             renderedEmbedSig = nextSig;
             renderPills();

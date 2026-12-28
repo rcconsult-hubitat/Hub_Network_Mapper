@@ -50,11 +50,11 @@ Below the canvas, **Network Devices & Routing Table** presents every mapped node
 
 ![Hub Network Mapper — Sortable & Filterable PrimeVue Routing Table](images/main-page-table.png)
 
-- **Default Nordic Alphabetical Sorting (`A–Z, æ, ø, å`)**: Sorted alphabetically by **Device** by default; click any column header (**Status**, **Device**, **Hub** [when federated], **Layer / Role**, **Parent / Route Chain**, **Signal / LQI**, **Room**, **Last Activity**) to sort ascending or descending.
+- **Default Nordic Alphabetical Sorting (`A–Z, æ, ø, å`)**: Sorted alphabetically by **Device** by default; click any column header (**Device**, **Hub** [when federated], **Status**, **Protocol & Role**, **Parent Chain**, **Signal (LQI / RSSI)**, **Traffic & Last Seen**, **Room**) to sort ascending or descending.
 - **In-Header Column Filters & Numeric Signal Expressions**:
-  - Filter by **Status** (`All`, `Weak / Crit / Asym`, `Critical RF`, `Weak RF`, `Asymmetric Cost`, `Silent / Offline`, `Re-Pair Upgrade`, `Healthy`), **Device** search, **Layer / Role** (`Zigbee Router`, `Zigbee End Device`, `Z-Wave`, `Matter`, `LAN / Virtual`), **Route** (`Direct to Hub`, `Multi-Hop`, or `via <Specific Repeater>`), **Signal / LQI** expressions (`<120`, `<=70`, `180-255`), **Room** (including `Unassigned`), and **Last Activity** (`<= 1h`, `<= 6h`, `<= 24h`, `> 24h`, `Offline`).
+  - Filter by **Device** search, **Status** (`All`, `Weak / Crit / Asym`, `Critical RF`, `Weak RF`, `Asymmetric Cost`, `Silent / Offline`, `Re-Pair Upgrade`, `Healthy`), **Protocol & Role** (`Zigbee Router`, `Zigbee End Device`, `Z-Wave`, `Matter`, `Hub Mesh`, `LAN / Virtual`), **Parent Chain** (`Direct to Hub`, `Multi-Hop`, or `via <Specific Repeater>`), **Signal (LQI / RSSI)** expressions (`<120`, `<=70`, `180-255`, `<120, 200-255`), **Traffic & Last Seen** (`<= 1h`, `<= 6h`, `<= 24h`, `> 24h`, `Offline`), and **Room** (including `Unassigned`).
   - Click **Reset** in the accordion header at any time to clear all active filters and restore default alphabetical sorting.
-- **Live Node Inspector Modal**: Click any node on the map or any row in the Routing Table to open its **Node Inspector**—showing full multi-hop routing path cards, radio address/DNI (`16-bit hex` / Z-Wave node hex), neighbor `inCost`/`outCost`, child devices routed *through* that repeater, re-pair advisor details, and a direct link to open the device's native Hubitat Device page.
+- **Live Node Inspector Modal**: Click any node on the map or any row in the Routing Table to open its **Node Inspector**—showing full multi-hop routing path cards, radio address/DNI (`16-bit hex` / Z-Wave node hex), neighbor `inCost`/`outCost`, the repeater's routed child count (filter individual children in the Routing Table via `via <Repeater>`), re-pair advisor details, and a direct link to open the device's native Hubitat Device page.
 
 ---
 

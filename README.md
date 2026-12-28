@@ -65,7 +65,7 @@
 
 | Resource | Footprint & Bounds |
 | :--- | :--- |
-| **Code & HPM Bundle Size** | `1` App + `4` `#include` Libraries — **`468 KB`** Groovy source (`8,582` lines; **`~103 KB`** compressed HPM library `.zip`) |
+| **Code & HPM Bundle Size** | `1` App + `4` `#include` Libraries — **`472 KB`** Groovy source (`8,648` lines; **`~104 KB`** compressed HPM library `.zip`) |
 | **File Manager Disk Storage** | **`0 KB`** (reads and writes zero files in Hubitat File Manager) |
 | **App `state` & Steady-State RAM** | **`~6–30 KB`** bounded app `state` (OAuth/editor keys + passively learned Zigbee route map capped at `200` entries); static UI cache capped at `32` entries, loopback TTL cache at `48`, and snapshot memo cache at `8`. *Platform compile note:* HPM install/update expands committed JVM memory (`freeOSMemory`) by `~15–25 MB` during `groovyc` compilation |
 | **Background CPU & Radio Traffic** | **`< 0.01%` hub CPU** via `5-minute` non-blocking passive loopback collector + `>= 25s` debounced event route harvest (**`0` extra Zigbee/Z-Wave/Matter radio packets**; browser polling pauses automatically when hidden) |

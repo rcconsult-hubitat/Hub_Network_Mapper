@@ -2,6 +2,14 @@
 
 All notable user-facing changes to **Hub Network Mapper** (`rcHubNetworkMapper`) are documented in this file.
 
+## [1.0.1] - 2026-12-28
+
+### Changed
+- Expanded **Configure** dropdown widths so full Zigbee/Z-Wave RF threshold option descriptions display cleanly without clipping, widened **Device** and **Signal (LQI / RSSI)** table filter inputs for multi-range expressions (`<120, 200-255`) at `1280px` laptop widths, and updated the 3-column KPI grid (`lg:col-4`).
+
+### Fixed
+- Added `Enter` / `Space` keyboard activation on interactive pill buttons, live RF threshold refresh on standalone `/fullscreen` embeds, and Matter/Thread browser-hydration endpoints when Hub Login Security blocks loopback calls.
+
 ## [1.0.0] - 2026-12-27
 
 ### Added

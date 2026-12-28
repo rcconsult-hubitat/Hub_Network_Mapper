@@ -524,7 +524,7 @@ String getConfigPageControllerJs() {
           var clrBtn = byId("cfgClearLearnedRoutesBtn");
           if (clrBtn && !clrBtn._hnmClrBound) {
             clrBtn._hnmClrBound = true;
-            clrBtn.addEventListener("click", function(ev) {
+            var triggerClearRoutes = function(ev) {
               ev.preventDefault();
               ev.stopPropagation();
               if (!BOOT.accessToken || !BOOT.editorKey) return;
@@ -546,6 +546,10 @@ String getConfigPageControllerJs() {
                   }
                 })
                 .catch(function() { renderCollectorStatusCard(); });
+            };
+            clrBtn.addEventListener("click", triggerClearRoutes);
+            clrBtn.addEventListener("keydown", function(ev) {
+              if (ev.key === "Enter" || ev.key === " ") triggerClearRoutes(ev);
             });
           }
         }
@@ -570,7 +574,7 @@ String getConfigPageControllerJs() {
       var copySelfBtn = byId("cfgCopySelfFedUrlBtn");
       if (copySelfBtn && selfFedIn && !copySelfBtn._hnmBound) {
         copySelfBtn._hnmBound = true;
-        copySelfBtn.addEventListener("click", function(ev) {
+        var triggerCopySelfFedUrl = function(ev) {
           ev.preventDefault();
           ev.stopPropagation();
           if (!BOOT.accessToken) return;
@@ -581,6 +585,10 @@ String getConfigPageControllerJs() {
           copySelfBtn.setAttribute("data-orig-html", orig);
           copySelfBtn.innerHTML = '<span class="p-button-icon p-button-icon-left fa-regular fa-check"></span><span class="p-button-label">Copied!</span>';
           setTimeout(function() { copySelfBtn.innerHTML = orig; }, 1500);
+        };
+        copySelfBtn.addEventListener("click", triggerCopySelfFedUrl);
+        copySelfBtn.addEventListener("keydown", function(ev) {
+          if (ev.key === "Enter" || ev.key === " ") triggerCopySelfFedUrl(ev);
         });
       }
 
